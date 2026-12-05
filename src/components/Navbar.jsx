@@ -1,185 +1,189 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Link } from 'react-router-dom';
-import { Menu, X, Home, Info, Calendar, BookOpen } from 'lucide-react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Menu, X } from 'lucide-react';
 import logo from '../assets/logo.jpg';
 
 const Navbar = () => {
-  const [isScrolled, setIsScrolled] = useState(false);
-  const [isHovered, setIsHovered] = useState(false);
+  const [isScrolledPast, setIsScrolledPast] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const location = useLocation();
+  const navigate = useNavigate();
 
-  // Handle Scroll to determine if we should collapse the island
+  const isHome = location.pathname === '/';
+  const isVisible = !isHome || isScrolledPast;
+
+  // On Home, the PrismHeroScrollShowcase renders its own integrated header.
+  // Show this floating bar only once scrolled past the showcase, or on sub-pages.
   useEffect(() => {
-    const handleScroll = () => {
-      if (window.scrollY > 50) {
-        setIsScrolled(true);
-      } else {
-        setIsScrolled(false);
+    if (!isHome) return;
+
+    const updateVisibility = () => {
+      const showcase = document.getElementById('prism-showcase');
+      if (!showcase) {
+        setIsScrolledPast(true);
+        return;
       }
+      const rect = showcase.getBoundingClientRect();
+      // Reveal once the sticky showcase has scrolled out (bottom <= 120px)
+      setIsScrolledPast(rect.bottom <= 120);
     };
 
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+    updateVisibility();
+    window.addEventListener('scroll', updateVisibility, { passive: true });
+    window.addEventListener('resize', updateVisibility);
+    return () => {
+      window.removeEventListener('scroll', updateVisibility);
+      window.removeEventListener('resize', updateVisibility);
+    };
+  }, [isHome]);
 
-  // Menu items with icons for the expanded state
   const menuItems = [
-    { name: 'HOME', path: '/#', icon: Home },
-    { name: 'ABOUT', path: '/#about', icon: Info },
-    { name: 'EVENTS', path: '/#events', icon: Calendar },
-    { name: 'RESOURCES', path: '/resources', icon: BookOpen },
+    { name: 'Top', path: '/' },
+    { name: 'About', path: '/#about' },
+    { name: 'Perks', path: '/#perks' },
+    { name: 'Events', path: '/#events' },
+    { name: 'Resources', path: '/resources' },
   ];
 
-  // Determine if the island should be expanded (not scrolled, OR hovered while scrolled)
-  const isExpanded = !isScrolled || isHovered;
+  const handleNavClick = (e, path) => {
+    setIsMobileMenuOpen(false);
+    if (path === '/') {
+      e.preventDefault();
+      if (!isHome) navigate('/');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    if (path.startsWith('/#')) {
+      e.preventDefault();
+      const id = path.slice(2);
+      if (!isHome) {
+        navigate('/');
+        setTimeout(() => {
+          document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+        }, 120);
+      } else {
+        document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+      }
+    }
+  };
 
   return (
-    // Fixed positioning wrapper to keep it at the top
-    <div className="fixed top-0 left-0 w-full flex justify-center pt-6 pointer-events-none px-4" style={{ zIndex: 20 }}>
-      
-      {/* 
-        The Dynamic Island Container 
-        pointer-events-auto allows this specific element to be clickable despite the wrapper 
-      */}
-      <motion.nav
-        onMouseEnter={() => setIsHovered(true)}
-        onMouseLeave={() => setIsHovered(false)}
-        initial={{ y: -100, opacity: 0 }}
-        animate={{ 
-          y: 0, 
-          opacity: 1,
-          width: isMobileMenuOpen ? "100%" : (isExpanded ? "90%" : "280px"),
-          borderRadius: isMobileMenuOpen ? "24px" : "100px" // More square when mobile menu is open
-        }}
-        transition={{ type: "spring", stiffness: 300, damping: 25 }}
-        className="pointer-events-auto max-w-7xl bg-black/60 backdrop-blur-xl border border-white/10 shadow-[0_10px_40px_-10px_rgba(0,0,0,0.8)] overflow-hidden flex flex-col items-center"
-      >
-        
-        {/* TOP BAR / ALWAYS VISIBLE (or collapsed state) */}
-        <div className="w-full h-16 md:h-20 px-4 md:px-8 flex justify-between items-center shrink-0">
-          
-          {/* LOGO (Always Visible) */}
-          <a href="/" className="flex items-center gap-3 group shrink-0" onClick={() => setIsMobileMenuOpen(false)}>
-            <div className="relative h-10 w-10 md:h-12 md:w-12 rounded-full overflow-hidden border border-white/10 group-hover:border-neon-cyan transition-colors">
-               <img src={logo} alt="BRC Logo" className="h-full w-full object-cover" />
-            </div>
-            
-            {/* Logo Text - Hides when fully collapsed to save space */}
-            <AnimatePresence>
-              {isExpanded && (
-                <motion.div 
-                  initial={{ opacity: 0, width: 0 }}
-                  animate={{ opacity: 1, width: "auto" }}
-                  exit={{ opacity: 0, width: 0 }}
-                  className="font-sans font-extrabold text-lg md:text-xl tracking-tight leading-none whitespace-nowrap overflow-hidden hidden md:block uppercase"
-                >
-                  BLOCKCHAIN <span className="text-orange-500">RBU</span>
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </a>
+    <AnimatePresence>
+      {isVisible && (
+        <motion.div
+          initial={{ y: -80, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          exit={{ y: -80, opacity: 0 }}
+          transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+          className="fixed top-0 left-0 right-0 z-40 px-4 sm:px-8 pt-4 pointer-events-none"
+        >
+          <nav className="pointer-events-auto max-w-7xl mx-auto bg-[#07080b]/85 backdrop-blur-xl border border-white/10 rounded-full px-5 sm:px-7 py-3 flex items-center justify-between shadow-[0_12px_40px_rgba(0,0,0,0.65)]">
+            {/* Brand Wordmark matching Prism header */}
+            <a
+              href="/"
+              onClick={(e) => handleNavClick(e, '/')}
+              className="flex items-center gap-2.5 font-sans font-extrabold tracking-[0.04em] text-sm sm:text-base text-foreground hover:opacity-90 transition-opacity"
+            >
+              <img
+                src={logo}
+                alt="Blockchain RBU Logo"
+                className="w-7 h-7 rounded-full object-cover border border-white/20 shrink-0"
+              />
+              <span>BLOCKCHAIN RBU</span>
+            </a>
 
-          {/* DESKTOP MENU - Visible when expanded */}
+            {/* Desktop Links */}
+            <div className="hidden md:flex items-center gap-7 font-mono text-[11px] tracking-[0.04em] text-muted-foreground">
+              {menuItems.map((item) =>
+                item.path.startsWith('/#') || item.path === '/' ? (
+                  <a
+                    key={item.name}
+                    href={item.path}
+                    onClick={(e) => handleNavClick(e, item.path)}
+                    className="hover:text-foreground transition-colors"
+                  >
+                    {item.name}
+                  </a>
+                ) : (
+                  <Link
+                    key={item.name}
+                    to={item.path}
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className={`hover:text-foreground transition-colors ${
+                      location.pathname === item.path ? 'text-foreground' : ''
+                    }`}
+                  >
+                    {item.name}
+                  </Link>
+                )
+              )}
+            </div>
+
+            {/* Right Actions */}
+            <div className="flex items-center gap-3">
+              <Link
+                to="/cooking"
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="hidden sm:inline-flex font-mono text-[11px] text-foreground border border-foreground/80 rounded-full px-4 py-2 hover:bg-foreground hover:text-background transition-colors"
+              >
+                Join Chapter
+              </Link>
+
+              <button
+                type="button"
+                aria-label={isMobileMenuOpen ? 'Close menu' : 'Open menu'}
+                className="md:hidden text-foreground p-1.5 rounded-full border border-white/15 hover:border-white/40 transition-colors"
+                onClick={() => setIsMobileMenuOpen((prev) => !prev)}
+              >
+                {isMobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
+              </button>
+            </div>
+          </nav>
+
+          {/* Mobile Drawer */}
           <AnimatePresence>
-            {isExpanded && (
-              <motion.div 
+            {isMobileMenuOpen && (
+              <motion.div
                 initial={{ opacity: 0, y: -10 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -10 }}
-                className="hidden md:flex gap-8 font-mono text-sm text-gray-400 absolute left-1/2 -translate-x-1/2"
+                className="pointer-events-auto md:hidden mt-2 max-w-7xl mx-auto bg-[#07080b]/95 backdrop-blur-xl border border-white/10 rounded-2xl p-5 flex flex-col gap-3 font-mono text-xs"
               >
-                {menuItems.map((item) => {
-                  const isHash = item.path.includes('#');
-                  return isHash ? (
-                    <a key={item.name} href={item.path} className="group flex items-center text-gray-300 hover:text-cyan-400 transition-colors font-semibold tracking-wider text-xs">
-                      <span className="text-orange-500 mr-2 opacity-0 group-hover:opacity-100 transition-opacity"><item.icon size={14} /></span>
+                {menuItems.map((item) =>
+                  item.path.startsWith('/#') || item.path === '/' ? (
+                    <a
+                      key={item.name}
+                      href={item.path}
+                      onClick={(e) => handleNavClick(e, item.path)}
+                      className="py-2 text-muted-foreground hover:text-foreground border-b border-white/5"
+                    >
                       {item.name}
                     </a>
                   ) : (
-                    <Link key={item.name} to={item.path} className="group flex items-center text-gray-300 hover:text-cyan-400 transition-colors font-semibold tracking-wider text-xs">
-                      <span className="text-orange-500 mr-2 opacity-0 group-hover:opacity-100 transition-opacity"><item.icon size={14} /></span>
+                    <Link
+                      key={item.name}
+                      to={item.path}
+                      onClick={() => setIsMobileMenuOpen(false)}
+                      className="py-2 text-muted-foreground hover:text-foreground border-b border-white/5"
+                    >
                       {item.name}
                     </Link>
-                  );
-                })}
+                  )
+                )}
+                <Link
+                  to="/cooking"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="mt-2 text-center font-mono text-xs text-foreground border border-foreground/80 rounded-full px-4 py-2.5 hover:bg-foreground hover:text-background transition-colors"
+                >
+                  Join Chapter
+                </Link>
               </motion.div>
             )}
           </AnimatePresence>
-
-          {/* RIGHT SIDE (Join Button or Hamburger) */}
-          <div className="flex items-center gap-4 shrink-0">
-            
-            {/* Join Button - Removed to reduce duplicate CTA clutter */}
-
-            {/* Mobile Menu Toggle */}
-            <button 
-              className="md:hidden text-cyan-400 p-2 bg-white/5 rounded-full hover:bg-white/10 transition-colors"
-              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            >
-              <AnimatePresence mode="wait">
-                {isMobileMenuOpen ? (
-                  <motion.div key="close" initial={{ rotate: -90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: 90, opacity: 0 }}>
-                    <X size={20} />
-                  </motion.div>
-                ) : (
-                  <motion.div key="menu" initial={{ rotate: 90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: -90, opacity: 0 }}>
-                    <Menu size={20} />
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </button>
-          </div>
-        </div>
-
-        {/* MOBILE MENU DROPDOWN (Inside the island) */}
-        <AnimatePresence>
-          {isMobileMenuOpen && (
-            <motion.div 
-              initial={{ height: 0, opacity: 0 }}
-              animate={{ height: "auto", opacity: 1 }}
-              exit={{ height: 0, opacity: 0 }}
-              className="w-full md:hidden"
-            >
-              <div className="flex flex-col p-6 pt-0 gap-4 font-mono text-lg border-t border-white/5 mt-2">
-                {menuItems.map((item, index) => {
-                  const isHash = item.path.includes('#');
-                  const commonProps = {
-                    key: item.name,
-                    onClick: () => setIsMobileMenuOpen(false),
-                    initial: { x: -20, opacity: 0 },
-                    animate: { x: 0, opacity: 1 },
-                    transition: { delay: index * 0.1 },
-                    className: "flex items-center gap-4 text-gray-400 py-2 border-b border-white/5"
-                  };
-                  
-                  return isHash ? (
-                    <motion.a href={item.path} {...commonProps}>
-                      <div className="w-8 h-8 rounded-full bg-orange-500/10 flex items-center justify-center text-orange-500">
-                        <item.icon size={16} />
-                      </div>
-                      {item.name}
-                    </motion.a>
-                  ) : (
-                    <motion.div {...commonProps}>
-                      <Link to={item.path} className="flex items-center gap-4 w-full h-full">
-                        <div className="w-8 h-8 rounded-full bg-orange-500/10 flex items-center justify-center text-orange-500">
-                          <item.icon size={16} />
-                        </div>
-                        {item.name}
-                      </Link>
-                    </motion.div>
-                  );
-                })}
-                
-                {/* Mobile Join Button Removed */}
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-      </motion.nav>
-    </div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 };
 

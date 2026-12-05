@@ -3,25 +3,55 @@
 @tailwind utilities;
 
 /* =========================================
-   1. GLOBAL RESETS & MOBILE POLISH
+   1. PRISM THEME DESIGN TOKENS (SHADCN)
+   ========================================= */
+:root {
+  --color-background: #07080b;
+  --color-foreground: #fafafa;
+  --color-muted: #11131a;
+  --color-muted-foreground: #9a9da3;
+  --color-primary: #2A5BFF;
+  --color-primary-foreground: #ffffff;
+  --color-border: rgba(250, 250, 250, 0.12);
+
+  --rgb-background: 7 8 11;
+  --rgb-foreground: 250 250 250;
+  --rgb-muted: 17 19 26;
+  --rgb-muted-foreground: 154 157 163;
+  --rgb-primary: 42 91 255;
+  --rgb-primary-foreground: 255 255 255;
+
+  --prism-blue: #2A5BFF;
+  --prism-magenta: #FF2A85;
+  --prism-gold: #E6B800;
+  --prism-teal: #19C2B0;
+  --prism-violet: #B44CFF;
+  --prism-cyan: #1A9BD0;
+  --prism-copper: #C4763A;
+}
+
+/* =========================================
+   2. GLOBAL RESETS & MOBILE POLISH
    ========================================= */
 html, body {
   width: 100%;
   position: relative;
-  /* overflow-x: hidden and overscroll-behavior removed to fix mobile scroll */
   scroll-behavior: smooth;
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+  touch-action: pan-y;
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
-  @apply bg-black text-white font-sans;
+  @apply bg-background text-foreground font-sans antialiased;
 }
 
 /* =========================================
-   MOBILE PERFORMANCE: Kill all GPU-taxing
+   MOBILE PERFORMANCE: Kill GPU-taxing blur
    effects on touch/small screens
    ========================================= */
 @media (max-width: 1023px) {
-  /* Kill all blur filters — biggest GPU drain on mobile */
   [class*="blur"],
   [class*="backdrop-blur"] {
     filter: none !important;
@@ -29,181 +59,58 @@ body {
     backdrop-filter: none !important;
   }
 
-  /* Remove SVG filter effects (noise overlay) */
   [class*="mix-blend"] {
     mix-blend-mode: normal !important;
   }
 }
 
-
 /* =========================================
-   2. RESPONSIVE 3D COIN FIX
+   3. PRISM ARCHITECTURAL UTILITY CLASSES
    ========================================= */
-.coin-spinner {
-  /* Mobile: Smaller size to fit screen */
-  width: 200px;
-  height: 200px;
+.prism-card {
+  background: rgba(13, 15, 22, 0.72);
+  border: 1px solid rgba(250, 250, 250, 0.1);
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
 }
 
-/* Desktop: Restore full size */
-@media (min-width: 768px) {
-  .coin-spinner {
-    width: 450px;
-    height: 450px;
-  }
+.prism-card:hover {
+  border-color: rgba(42, 91, 255, 0.55);
+  box-shadow: 0 0 32px rgba(42, 91, 255, 0.14);
 }
 
-/* =========================================
-   3. CYBERPUNK UTILITY CLASSES
-   ========================================= */
-
-/* Futuristic Card Effect */
-.cyber-card {
-  @apply bg-black/40 backdrop-blur-md border border-white/10 relative overflow-hidden transition-all duration-300;
-}
-.glass {
-  @apply bg-black/80 md:bg-black/40 md:backdrop-blur-md border border-white/10 relative overflow-hidden transition-all duration-300;
-}
-.cyber-card:hover {
-  @apply border-neon-cyan/50 shadow-[0_0_20px_rgba(0,243,255,0.2)];
+.prism-dot-grid {
+  background-image: radial-gradient(circle, rgba(250, 250, 250, 0.12) 1px, transparent 1px);
+  background-size: 32px 32px;
 }
 
-/* Neon Gradient Text */
-.text-neon {
-  @apply text-transparent bg-clip-text bg-gradient-to-r from-neon-purple via-neon-cyan to-neon-green uppercase tracking-widest;
-}
-
-/* Cyber Button (Polygon Shape) */
-.btn-cyber {
-  @apply relative px-8 py-3 font-bold uppercase tracking-widest text-sm transition-all duration-300 border border-neon-cyan/50 text-neon-cyan hover:bg-neon-cyan hover:text-black hover:shadow-[0_0_20px_rgba(0,243,255,0.5)];
-  clip-path: polygon(10% 0, 100% 0, 100% 70%, 90% 100%, 0 100%, 0 30%);
-}
-
-/* Primary Button (Polygon Shape) */
-.btn-primary {
-  @apply relative px-8 py-3 font-bold uppercase tracking-widest text-sm bg-neon-purple text-white hover:bg-white hover:text-black transition-all;
-  clip-path: polygon(0 0, 100% 0, 100% 70%, 90% 100%, 0 100%);
+.prism-hairline-grid {
+  background-image:
+    linear-gradient(to right, rgba(250, 250, 250, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(250, 250, 250, 0.045) 1px, transparent 1px);
+  background-size: 64px 64px;
 }
 
 /* =========================================
-   4. ANIMATIONS
+   4. BROWSER CUSTOMIZATION
    ========================================= */
-
-/* Tech Ticker Animation */
-@keyframes ticker {
-  0% { transform: translateX(0); }
-  100% { transform: translateX(-50%); } /* Adjusted to 50% for smoother infinite loop */
-}
-
-.animate-ticker {
-  animation: ticker 20s linear infinite;
-}
-
-/* =========================================
-   5. BROWSER CUSTOMIZATION
-   ========================================= */
-
-/* Selection Color (Highlighting text) */
 ::selection {
-  background: #00f3ff; /* Neon Cyan */
-  color: #000;
+  background: #2A5BFF;
+  color: #ffffff;
 }
 
-/* Custom Scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #050505; 
+  background: #07080b;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #333; 
+  background: #1f2430;
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #b026ff; /* Neon Purple on hover */
-/* =========================================
-   6. SPLASH SCREEN GLITCH EFFECTS
-   ========================================= */
-
-.glitch-text {
-  position: relative;
-  display: inline-block;
-}
-
-.glitch-text::before,
-.glitch-text::after {
-  content: attr(data-text);
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: black;
-}
-
-.glitch-text::before {
-  left: 2px;
-  text-shadow: -1px 0 red;
-  clip: rect(44px, 450px, 56px, 0);
-  animation: glitch-anim-1 2s infinite linear alternate-reverse;
-}
-
-.glitch-text::after {
-  left: -2px;
-  text-shadow: -1px 0 blue;
-  clip: rect(44px, 450px, 56px, 0);
-  animation: glitch-anim-2 2s infinite linear alternate-reverse;
-}
-
-@keyframes glitch-anim-1 {
-  0% { clip: rect(6px, 9999px, 86px, 0); }
-  5% { clip: rect(100px, 9999px, 8px, 0); }
-  10% { clip: rect(27px, 9999px, 63px, 0); }
-  15% { clip: rect(78px, 9999px, 44px, 0); }
-  20% { clip: rect(29px, 9999px, 43px, 0); }
-  25% { clip: rect(41px, 9999px, 12px, 0); }
-  30% { clip: rect(98px, 9999px, 60px, 0); }
-  35% { clip: rect(81px, 9999px, 7px, 0); }
-  40% { clip: rect(59px, 9999px, 34px, 0); }
-  45% { clip: rect(21px, 9999px, 45px, 0); }
-  50% { clip: rect(84px, 9999px, 16px, 0); }
-  55% { clip: rect(11px, 9999px, 93px, 0); }
-  60% { clip: rect(6px, 9999px, 79px, 0); }
-  65% { clip: rect(56px, 9999px, 20px, 0); }
-  70% { clip: rect(28px, 9999px, 64px, 0); }
-  75% { clip: rect(93px, 9999px, 88px, 0); }
-  80% { clip: rect(17px, 9999px, 35px, 0); }
-  85% { clip: rect(88px, 9999px, 7px, 0); }
-  90% { clip: rect(45px, 9999px, 97px, 0); }
-  95% { clip: rect(31px, 9999px, 24px, 0); }
-  100% { clip: rect(1px, 9999px, 42px, 0); }
-}
-
-@keyframes glitch-anim-2 {
-  0% { clip: rect(65px, 9999px, 100px, 0); }
-  5% { clip: rect(11px, 9999px, 59px, 0); }
-  10% { clip: rect(90px, 9999px, 12px, 0); }
-  15% { clip: rect(88px, 9999px, 6px, 0); }
-  20% { clip: rect(62px, 9999px, 10px, 0); }
-  25% { clip: rect(67px, 9999px, 79px, 0); }
-  30% { clip: rect(100px, 9999px, 20px, 0); }
-  35% { clip: rect(33px, 9999px, 89px, 0); }
-  40% { clip: rect(85px, 9999px, 44px, 0); }
-  45% { clip: rect(12px, 9999px, 49px, 0); }
-  50% { clip: rect(42px, 9999px, 45px, 0); }
-  55% { clip: rect(65px, 9999px, 42px, 0); }
-  60% { clip: rect(67px, 9999px, 57px, 0); }
-  65% { clip: rect(9px, 9999px, 87px, 0); }
-  70% { clip: rect(29px, 9999px, 89px, 0); }
-  75% { clip: rect(8px, 9999px, 80px, 0); }
-  80% { clip: rect(41px, 9999px, 52px, 0); }
-  85% { clip: rect(66px, 9999px, 70px, 0); }
-  90% { clip: rect(90px, 9999px, 17px, 0); }
-  95% { clip: rect(14px, 9999px, 5px, 0); }
-  100% { clip: rect(57px, 9999px, 66px, 0); }
-}
+  background: #2A5BFF;
 }

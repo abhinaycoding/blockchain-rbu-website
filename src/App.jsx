@@ -1,79 +1,149 @@
-import React, { useEffect, useState } from 'react';
-import { Routes, Route, useNavigate } from 'react-router-dom';
+import React, { useCallback, useEffect, useState } from 'react';
+import { Routes, Route, useLocation, useNavigate } from 'react-router-dom';
 import Lenis from 'lenis';
 import { motion, AnimatePresence } from 'framer-motion';
 
 import Navbar from './components/Navbar';
-import Hero from './components/Hero';
-import TechTicker from './components/TechTicker';
+import BlockchainPrismShowcase from './components/BlockchainPrismShowcase';
 import About from './components/About';
 import Perks from './components/Perks';
-import Timeline from './components/Timeline';
 import Events from './components/Events';
 import FAQ from './components/FAQ';
 import Footer from './components/Footer';
 import NoiseOverlay from './components/NoiseOverlay';
 import Loader from './components/Loader';
-import Cooking from './components/Cooking'; // <--- 1. IMPORT THIS
+import Cooking from './components/Cooking';
 import Resources from './components/Resources';
-import ParticlesBackground from './components/ParticlesBackground';
-import CyberBackground from './components/CyberBackground'; // <--- ADDED CYBER BACKGROUND
+import CyberBackground from './components/CyberBackground';
 
 function App() {
   const [isLoading, setIsLoading] = useState(true);
+  const [loadProgress, setLoadProgress] = useState(5);
+  const [loadStatus, setLoadStatus] = useState('INITIALIZING PRISM NODE');
   const navigate = useNavigate();
+  const location = useLocation();
 
-  useEffect(() => {
-    // Hide splash screen after 2.5 seconds
-    const timer = setTimeout(() => {
-      setIsLoading(false);
-    }, 2500);
-
-    return () => clearTimeout(timer);
+  const handleLoadProgress = useCallback((pct, status) => {
+    setLoadProgress((prev) => (pct > prev ? pct : prev));
+    if (status) setLoadStatus(status);
   }, []);
 
+  const handleLoadComplete = useCallback(() => {
+    setLoadProgress(100);
+    setLoadStatus('SYSTEM READY');
+    setIsLoading(false);
+  }, []);
+
+  // Fallback preloader sequence for non-home routes + hard safety ceiling
   useEffect(() => {
-    // Native scroll on mobile is smoother and requires zero JS overhead
+    if (!isLoading) return;
+
+    let cancelled = false;
+    if (location.pathname !== '/') {
+      setLoadProgress(35);
+      setLoadStatus('LOADING PAGE MODULES');
+      Promise.race([
+        document.fonts?.ready ?? Promise.resolve(),
+        new Promise((r) => setTimeout(r, 2000)),
+      ]).then(() => {
+        if (cancelled) return;
+        setLoadProgress(85);
+        setLoadStatus('WARMING ANIMATIONS');
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            if (!cancelled) handleLoadComplete();
+          });
+        });
+      });
+    }
+
+    const ceiling = setTimeout(() => {
+      if (!cancelled) handleLoadComplete();
+    }, 7000);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(ceiling);
+    };
+  }, [isLoading, location.pathname, handleLoadComplete]);
+
+  // Prevent background scrolling while assets and shaders warm up
+  useEffect(() => {
+    if (isLoading) {
+      document.documentElement.style.overflow = 'hidden';
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.documentElement.style.overflow = '';
+      document.body.style.overflow = '';
+    }
+    return () => {
+      document.documentElement.style.overflow = '';
+      document.body.style.overflow = '';
+    };
+  }, [isLoading]);
+
+  useEffect(() => {
+    const preventGesture = (e) => e.preventDefault();
+    const preventWheelZoom = (e) => {
+      if (e.ctrlKey || e.metaKey) e.preventDefault();
+    };
+    const preventKeyZoom = (e) => {
+      if ((e.ctrlKey || e.metaKey) && ['+', '-', '=', '0'].includes(e.key)) {
+        e.preventDefault();
+      }
+    };
+
+    document.addEventListener('gesturestart', preventGesture, { passive: false });
+    document.addEventListener('gesturechange', preventGesture, { passive: false });
+    window.addEventListener('wheel', preventWheelZoom, { passive: false });
+    window.addEventListener('keydown', preventKeyZoom);
+
+    return () => {
+      document.removeEventListener('gesturestart', preventGesture);
+      document.removeEventListener('gesturechange', preventGesture);
+      window.removeEventListener('wheel', preventWheelZoom);
+      window.removeEventListener('keydown', preventKeyZoom);
+    };
+  }, []);
+
+  // Enable Lenis smooth scroll on desktop only after preload completes
+  useEffect(() => {
+    if (isLoading) return;
     const isMobile = window.innerWidth < 1024 || 'ontouchstart' in window;
     if (isMobile) return;
 
     const lenis = new Lenis({
       lerp: 0.08,
-      direction: 'vertical',
-      gestureDirection: 'vertical',
-      smooth: true,
-      mouseMultiplier: 1,
-      smoothTouch: false,
-      touchMultiplier: 2,
+      smoothWheel: true,
     });
 
+    let rafId = 0;
     function raf(time) {
       lenis.raf(time);
-      requestAnimationFrame(raf);
+      rafId = requestAnimationFrame(raf);
     }
 
-    requestAnimationFrame(raf);
+    rafId = requestAnimationFrame(raf);
 
     return () => {
+      cancelAnimationFrame(rafId);
       lenis.destroy();
     };
-  }, []);
+  }, [isLoading]);
 
-  // Main Website Structure
   return (
-    <div className="bg-transparent min-h-screen text-white selection:bg-neon-cyan selection:text-black overflow-x-hidden w-full">
-      
-      {/* SPLASH SCREEN */}
-      <AnimatePresence mode='wait'>
+    <div className="bg-background min-h-screen text-foreground selection:bg-primary selection:text-primary-foreground overflow-x-clip w-full">
+      {/* REAL-TIME SPLASH PRELOADER */}
+      <AnimatePresence mode="wait">
         {isLoading && (
           <motion.div
             key="splash-screen"
             initial={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.5 }}
-            className="fixed inset-0 z-[99999] flex items-center justify-center bg-black"
+            transition={{ duration: 0.4 }}
+            className="fixed inset-0 z-[99999] flex items-center justify-center bg-[#07080b]"
           >
-            <Loader />
+            <Loader progress={loadProgress} status={loadStatus} />
           </motion.div>
         )}
       </AnimatePresence>
@@ -81,31 +151,34 @@ function App() {
       {/* GLOBAL OVERLAYS */}
       <CyberBackground />
       <NoiseOverlay />
-      
-      {/* MAIN SECTIONS */}
+
+      {/* SECONDARY FLOATING NAV (Shown on sub-pages & below the Prism scroll stage) */}
       <Navbar />
-      
+
       <main className="relative z-10 min-h-screen">
         <Routes>
-          <Route path="/" element={
-            <>
-              <Hero onJoinClick={() => navigate('/cooking')} />
-              <TechTicker />
-              <About />
-              <Perks />
-              <Timeline />
-              <Events />
-              <FAQ />
-            </>
-          } />
-          
+          <Route
+            path="/"
+            element={
+              <>
+                <BlockchainPrismShowcase
+                  onLoadProgress={handleLoadProgress}
+                  onLoadComplete={handleLoadComplete}
+                />
+                <About />
+                <Perks />
+                <Events />
+                <FAQ />
+              </>
+            }
+          />
+
           <Route path="/resources" element={<Resources />} />
-          
-          <Route path="/cooking" element={
-            <div className="absolute inset-0 z-50 bg-black">
-              <Cooking onBack={() => navigate('/')} />
-            </div>
-          } />
+
+          <Route
+            path="/cooking"
+            element={<Cooking onBack={() => navigate('/')} />}
+          />
         </Routes>
       </main>
 

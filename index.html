@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="dark">
   <head>
     <meta charset="UTF-8" />
 
@@ -9,19 +9,16 @@
     <title>Blockchain RBU Chapter | Student Web3 Innovators</title>
     <meta
       name="description"
-      content="The official Blockchain Chapter running at RBU. A premium hub for students to build, learn, and innovate with Web3, decentralized finance, and smart contracts."
+      content="The official Blockchain Chapter running at RBU. A hub for students to build, learn, and innovate with Web3, decentralized finance, and smart contracts."
     />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#050505" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#07080b" />
     <link rel="icon" type="image/jpeg" href="/src/assets/Favicon.jpg" />
     <link rel="canonical" href="https://blockchain-rbu.org" />
-    <!-- Update with final domain -->
 
     <!-- ============================================== -->
     <!-- FRONTEND SECURITY HARDENING (PRODUCTION) -->
     <!-- ============================================== -->
-    <!-- Content Security Policy: strictly controls where resources can load from to prevent XSS. 
-         (Note: In a true prod build with analytics, you might need to whitelist specific domains like google-analytics.com here) -->
     <meta
       http-equiv="Content-Security-Policy"
       content="
@@ -29,17 +26,14 @@
       script-src 'self' 'unsafe-inline' 'unsafe-eval'; 
       style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; 
       font-src 'self' data: https://fonts.gstatic.com; 
-      img-src 'self' data: https://images.unsplash.com https://grainy-gradients.vercel.app https://cryptologos.cc; 
-      connect-src 'self' ws: wss:;
+      img-src 'self' data: blob: https://images.unsplash.com https://grainy-gradients.vercel.app https://cryptologos.cc; 
+      connect-src 'self' ws: wss: https://images.unsplash.com;
       frame-src 'none';
       object-src 'none';
     "
     />
-    <!-- Prevents MIME-Sniffing (Tricking browser into executing non-scripts) -->
     <meta http-equiv="X-Content-Type-Options" content="nosniff" />
-    <!-- strict referrer policy -->
     <meta name="referrer" content="strict-origin-when-cross-origin" />
-    <!-- Disable access to sensitive APIs like Camera and Mic -->
     <meta
       http-equiv="Permissions-Policy"
       content="camera=(), microphone=(), geolocation=(), payment=()"
@@ -56,7 +50,6 @@
       content="The premier student hub for Web3 innovation. Learn, build, and deploy decentralized technology."
     />
     <meta property="og:image" content="/src/assets/Favicon.jpg" />
-    <!-- Consider adding a specific 1200x630 OG banner image later -->
 
     <!-- ============================================== -->
     <!-- TWITTER CARDS -->
@@ -69,11 +62,11 @@
     />
     <meta name="twitter:image" content="/src/assets/Favicon.jpg" />
 
-    <!-- FONTS -->
+    <!-- FONTS: Archivo + JetBrains Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Syncopate:wght@400;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,400..900;1,400..900&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
   </head>

@@ -1,41 +1,12 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import styled from 'styled-components';
 
-const Loader = () => {
-  const [text, setText] = useState('0x00000000000000');
-  const finalString = 'BLOCKCHAIN RBU';
-
-  useEffect(() => {
-    let iteration = 0;
-    const chars = '0123456789ABCDEF!@#$%^&*()';
-    
-    const interval = setInterval(() => {
-      setText((prev) => 
-        finalString
-          .split('')
-          .map((char, index) => {
-            if (char === ' ') return ' ';
-            if (index < iteration) {
-              return finalString[index];
-            }
-            return chars[Math.floor(Math.random() * chars.length)];
-          })
-          .join('')
-      );
-      
-      if (iteration >= finalString.length) {
-        clearInterval(interval);
-      }
-      
-      iteration += 1 / 4; // Controls the decryption speed
-    }, 30);
-
-    return () => clearInterval(interval);
-  }, []);
+const Loader = ({ progress = 0, status = 'INITIALIZING PRISM NODE' }) => {
+  const clamped = Math.min(100, Math.max(0, Math.round(progress)));
 
   return (
     <StyledWrapper>
-      <div className="boxes">
+      <div className="boxes" aria-hidden="true">
         <div className="box">
           <div />
           <div />
@@ -61,76 +32,113 @@ const Loader = () => {
           <div />
         </div>
       </div>
+
       <div className="text-container">
         <span className="bracket">[</span>
-        <span className="text">{text}</span>
+        <span className="text">BLOCKCHAIN RBU</span>
         <span className="bracket">]</span>
       </div>
-      <div className="loading-status">
-        SYNCHRONIZING<span className="dots"></span>
+
+      {/* Real Functional Progress Bar */}
+      <div className="bar-wrap" role="progressbar" aria-valuenow={clamped} aria-valuemin={0} aria-valuemax={100}>
+        <div className="bar-track">
+          <div className="bar-fill" style={{ width: `${clamped}%` }} />
+        </div>
+        <div className="bar-meta">
+          <span className="loading-status">{status}</span>
+          <span className="loading-pct">{clamped}%</span>
+        </div>
       </div>
     </StyledWrapper>
   );
-}
+};
 
 const StyledWrapper = styled.div`
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  background: #07080b;
+  padding: 0 24px;
+  width: 100%;
 
   .text-container {
-    margin-top: 80px;
-    font-family: monospace;
-    font-size: 18px;
-    letter-spacing: 0.4em;
+    margin-top: 76px;
+    font-family: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace;
+    font-size: clamp(14px, 3.5vw, 18px);
+    letter-spacing: 0.32em;
     display: flex;
     align-items: center;
     gap: 12px;
   }
 
   .text-container .bracket {
-    color: #5C8DF6;
-    opacity: 0.5;
-    font-weight: 300;
+    color: #2A5BFF;
+    opacity: 0.85;
+    font-weight: 400;
   }
 
   .text-container .text {
-    background: linear-gradient(90deg, #fff, #5C8DF6, #fff);
+    background: linear-gradient(90deg, #fafafa, #2A5BFF, #fafafa);
     background-size: 200% auto;
     color: transparent;
     -webkit-background-clip: text;
     background-clip: text;
-    animation: shine 3s linear infinite;
-    font-weight: bold;
-    text-shadow: 0 0 30px rgba(92, 141, 246, 0.5);
+    animation: shine 2.8s linear infinite;
+    font-weight: 700;
   }
 
-  .loading-status {
-    margin-top: 16px;
-    font-family: monospace;
+  .bar-wrap {
+    margin-top: 26px;
+    width: min(320px, 82vw);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .bar-track {
+    width: 100%;
+    height: 3px;
+    background: rgba(250, 250, 250, 0.1);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #2A5BFF, #6b8cff);
+    border-radius: 999px;
+    box-shadow: 0 0 14px rgba(42, 91, 255, 0.7);
+    transition: width 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .bar-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-family: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace;
     font-size: 10px;
-    letter-spacing: 0.3em;
-    color: #5C8DF6;
-    opacity: 0.6;
+    letter-spacing: 0.16em;
     text-transform: uppercase;
   }
 
-  .dots::after {
-    content: '';
-    animation: loadingDots 1.5s infinite steps(4, end);
+  .loading-status {
+    color: #9a9da3;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .loading-pct {
+    color: #fafafa;
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    flex-shrink: 0;
   }
 
   @keyframes shine {
     to { background-position: 200% center; }
-  }
-
-  @keyframes loadingDots {
-    0% { content: ''; }
-    25% { content: '.'; }
-    50% { content: '..'; }
-    75% { content: '...'; }
-    100% { content: ''; }
   }
 
   .boxes {
@@ -156,30 +164,26 @@ const StyledWrapper = styled.div`
 
   .boxes .box:nth-child(1) {
     transform: translate(100%, 0);
-    -webkit-animation: box1 var(--duration) linear infinite;
     animation: box1 var(--duration) linear infinite;
   }
 
   .boxes .box:nth-child(2) {
     transform: translate(0, 100%);
-    -webkit-animation: box2 var(--duration) linear infinite;
     animation: box2 var(--duration) linear infinite;
   }
 
   .boxes .box:nth-child(3) {
     transform: translate(100%, 100%);
-    -webkit-animation: box3 var(--duration) linear infinite;
     animation: box3 var(--duration) linear infinite;
   }
 
   .boxes .box:nth-child(4) {
     transform: translate(200%, 0);
-    -webkit-animation: box4 var(--duration) linear infinite;
     animation: box4 var(--duration) linear infinite;
   }
 
   .boxes .box > div {
-    --background: #5C8DF6;
+    --background: #2A5BFF;
     --top: auto;
     --right: auto;
     --bottom: auto;
@@ -204,117 +208,43 @@ const StyledWrapper = styled.div`
   }
 
   .boxes .box > div:nth-child(2) {
-    --background: #145af2;
+    --background: #1738b5;
     --right: 0;
     --rotateY: 90deg;
   }
 
   .boxes .box > div:nth-child(3) {
-    --background: #447cf5;
+    --background: #4e78ff;
     --rotateX: -90deg;
   }
 
   .boxes .box > div:nth-child(4) {
-    --background: #DBE3F4;
+    --background: #fafafa;
     --top: 0;
     --left: 0;
     --translateZ: calc(var(--size) * 3 * -1);
   }
 
-  @-webkit-keyframes box1 {
-    0%, 50% {
-      transform: translate(100%, 0);
-    }
-
-    100% {
-      transform: translate(200%, 0);
-    }
-  }
-
   @keyframes box1 {
-    0%, 50% {
-      transform: translate(100%, 0);
-    }
-
-    100% {
-      transform: translate(200%, 0);
-    }
-  }
-
-  @-webkit-keyframes box2 {
-    0% {
-      transform: translate(0, 100%);
-    }
-
-    50% {
-      transform: translate(0, 0);
-    }
-
-    100% {
-      transform: translate(100%, 0);
-    }
+    0%, 50% { transform: translate(100%, 0); }
+    100% { transform: translate(200%, 0); }
   }
 
   @keyframes box2 {
-    0% {
-      transform: translate(0, 100%);
-    }
-
-    50% {
-      transform: translate(0, 0);
-    }
-
-    100% {
-      transform: translate(100%, 0);
-    }
-  }
-
-  @-webkit-keyframes box3 {
-    0%, 50% {
-      transform: translate(100%, 100%);
-    }
-
-    100% {
-      transform: translate(0, 100%);
-    }
+    0% { transform: translate(0, 100%); }
+    50% { transform: translate(0, 0); }
+    100% { transform: translate(100%, 0); }
   }
 
   @keyframes box3 {
-    0%, 50% {
-      transform: translate(100%, 100%);
-    }
-
-    100% {
-      transform: translate(0, 100%);
-    }
-  }
-
-  @-webkit-keyframes box4 {
-    0% {
-      transform: translate(200%, 0);
-    }
-
-    50% {
-      transform: translate(200%, 100%);
-    }
-
-    100% {
-      transform: translate(100%, 100%);
-    }
+    0%, 50% { transform: translate(100%, 100%); }
+    100% { transform: translate(0, 100%); }
   }
 
   @keyframes box4 {
-    0% {
-      transform: translate(200%, 0);
-    }
-
-    50% {
-      transform: translate(200%, 100%);
-    }
-
-    100% {
-      transform: translate(100%, 100%);
-    }
+    0% { transform: translate(200%, 0); }
+    50% { transform: translate(200%, 100%); }
+    100% { transform: translate(100%, 100%); }
   }
 `;
 

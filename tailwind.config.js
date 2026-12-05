@@ -1,28 +1,43 @@
 /** @type {import('tailwindcss').Config} */
 export default {
+  darkMode: ["class"],
   content: [
     "./index.html",
     "./src/**/*.{js,ts,jsx,tsx}",
   ],
   theme: {
     extend: {
-      // 1. COLORS
       colors: {
-        dark: "#050505",
-        neon: {
-          purple: "#b026ff",
-          cyan: "#00f3ff",
-          green: "#00ff9d"
-        }
-      },
-      
-      // 2. FONTS
-      fontFamily: {
-        sans: ['Space Grotesk', 'sans-serif'],
-        display: ['Syncopate', 'sans-serif'],
+        background: "rgb(var(--rgb-background) / <alpha-value>)",
+        foreground: "rgb(var(--rgb-foreground) / <alpha-value>)",
+        muted: {
+          DEFAULT: "rgb(var(--rgb-muted) / <alpha-value>)",
+          foreground: "rgb(var(--rgb-muted-foreground) / <alpha-value>)",
+        },
+        primary: {
+          DEFAULT: "rgb(var(--rgb-primary) / <alpha-value>)",
+          foreground: "rgb(var(--rgb-primary-foreground) / <alpha-value>)",
+        },
+        border: "var(--color-border)",
+        dark: "#07080b",
+        obsidian: "#07080b",
+        prism: {
+          blue: "#2A5BFF",
+          magenta: "#FF2A85",
+          gold: "#E6B800",
+          teal: "#19C2B0",
+          violet: "#B44CFF",
+          cyan: "#1A9BD0",
+          copper: "#C4763A",
+        },
       },
 
-      // 3. ANIMATIONS (Merged)
+      fontFamily: {
+        sans: ['"Archivo Variable"', '"Archivo"', '"Helvetica Neue"', 'Arial', 'sans-serif'],
+        display: ['"Archivo Variable"', '"Archivo"', '"Helvetica Neue"', 'Arial', 'sans-serif'],
+        mono: ['"JetBrains Mono Variable"', '"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Consolas', 'monospace'],
+      },
+
       animation: {
         'noise': 'noise 0.5s steps(10) infinite',
         'marquee': 'marquee 20s linear infinite',
@@ -30,7 +45,6 @@ export default {
         'shimmer': 'shimmer 2s linear infinite',
       },
 
-      // 4. KEYFRAMES (Merged)
       keyframes: {
         noise: {
           '0%, 100%': { transform: 'translate(0, 0)' },
